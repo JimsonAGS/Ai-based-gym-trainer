@@ -25,3 +25,7 @@ Focus the preview and press **c** for curls, **p** for push-ups, **s** for squat
 For a simpler demo without speech, use AITrainer.py for curls or PushUpCounter.py for squats (historical filename). The squat counter arms above 169° and counts once at or below 90°. Camera angle and occlusion can cause missed counts. These thresholds demonstrate motion tracking and do not assess exercise safety.
 
 Run `python -m unittest discover -s tests -v` without a camera to check the counter.
+
+## License
+
+The original source code and documentation are available under the [MIT License](LICENSE). This grant excludes media, presentations and third-party materials. Third-party components retain their own licenses.
