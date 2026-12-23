@@ -1,7 +1,9 @@
+from squat_counter import SquatCounter
 import cv2
 import numpy as np
 import PoseModule as pm
 
+squats = SquatCounter()
 cap = cv2.VideoCapture(0)
 detector = pm.poseDetector()
 count = 0
@@ -10,7 +12,10 @@ form = 0
 feedback = "Fix Form"
 
 while cap.isOpened():
-    ret, img = cap.read()  # 640 x 480
+    ret, img = cap.read()
+    if not ret or img is None:
+        print("No camera frame available.")
+        break
     # Determine dimensions of video - Help with creation of box in Line 43
     width = cap.get(3)  # float `width`
     height = cap.get(4)  # float `height`
@@ -35,11 +40,7 @@ while cap.isOpened():
         bar = np.interp(angle_knee, (90, 160), (380, 50))
 
         # Check for full range of motion for the pushup
-        if angle_knee > 169:
-            stage = "UP"
-        if angle_knee <= 90 and stage == 'UP':
-            stage = "DOWN"
-            count += 1
+        count = squats.update(angle_knee)
 
         print(count)
 

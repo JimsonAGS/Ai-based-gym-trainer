@@ -11,6 +11,9 @@ dir = 0
 pTime = 0
 while True:
     success, img = cap.read()
+    if not success or img is None:
+        print("No camera frame available.")
+        break
     width = cap.get(3)  # float `width`
     height = cap.get(4)
     # img = cv2.imread("AiTrainer/test.jpg")

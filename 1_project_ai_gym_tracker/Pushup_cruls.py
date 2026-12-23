@@ -1,3 +1,4 @@
+from squat_counter import SquatCounter
 import time
 import PoseModule1 as pm1
 import cv2
@@ -23,10 +24,14 @@ def speak(text):
 i='q'
 j=0
 
+squats = SquatCounter()
 cap = cv2.VideoCapture(0)
 while cap.isOpened():
 
     ret, img = cap.read()
+    if not ret or img is None:
+        print("No camera frame available.")
+        break
 
     width = cap.get(3)
     height = cap.get(4)
@@ -40,7 +45,7 @@ while cap.isOpened():
 
     blur = cv2.GaussianBlur(img, (15,15), 0)
     cv2.rectangle(blur, (center_x - 100, center_y - 100), (center_x + box_size, center_y + box_size), (255, 255, 0), -1)
-    cv2.putText(blur, 'BICEP CRUL', (center_x - 50, center_y), cv2.FONT_HERSHEY_PLAIN, 2,
+    cv2.putText(blur, 'BICEP CURL', (center_x - 50, center_y), cv2.FONT_HERSHEY_PLAIN, 2,
                 (255, 0, 0), 2)
     # Calculate the coordinates for the second box
 
@@ -50,25 +55,25 @@ while cap.isOpened():
     cv2.putText(blur, 'SQUAT', (center_x - 50, center_y + 100), cv2.FONT_HERSHEY_PLAIN, 2,
                 (255, 0, 0), 2)
     cv2.imshow('choose one option', blur)
-    if cv2.waitKey(10) & 0xFF == ord('c'):
+    key = cv2.waitKey(10) & 0xFF
+    if key == ord('c'):
         i='c'
         cv2.destroyAllWindows()
         break
-    if cv2.waitKey(10) & 0xFF == ord('p'):
+    if key == ord('p'):
         i='p'
         cv2.destroyAllWindows()
         break
-    if cv2.waitKey(10) & 0xFF == ord('s'):
+    if key == ord('s'):
         i='s'
         cv2.destroyAllWindows()
         break
-    if cv2.waitKey(10) & 0xFF == ord('q'):
-        cap.release()
-        cv2.destroyAllWindows()
-    cv2.waitKey(1)
+    if key == ord('q'):
+        break
+
     if (j==0):
         t1 = threading.Thread(target=speak("Welcome! Please choose one of the following exercise modes to begin your workout"
-                                           " : For Bicep crul press C "
+                                           " : For Bicep curl press C "
                                            ",For pushup press P "
                                            ", For squat press S,"
                                            "  to close please press Q"))
@@ -76,13 +81,16 @@ while cap.isOpened():
         j += 1
 if(i=='c'):
 
-    def crul():
+    def curl():
         detector = pm1.poseDetector()
         count = 0
         dir = 0
         pTime = 0
         while True:
             success, img = cap.read()
+            if not success or img is None:
+                print("No camera frame available.")
+                break
             width = cap.get(3)  # float `width`
             height = cap.get(4)
             # img = cv2.imread("AiTrainer/test.jpg")
@@ -145,7 +153,7 @@ if(i=='c'):
         cv2.destroyAllWindows()
 
 
-    t2 = threading.Thread(target=crul())
+    t2 = threading.Thread(target=curl())
 
 
 
@@ -160,7 +168,10 @@ elif(i=='p'):
 
 
     while cap.isOpened():
-        ret, img = cap.read()  # 640 x 480
+        ret, img = cap.read()
+        if not ret or img is None:
+            print("No camera frame available.")
+            break
         # Determine dimensions of video - Help with creation of box in Line 43
         width = cap.get(3)  # float `width`
         height = cap.get(4)  # float `height`
@@ -263,7 +274,10 @@ elif(i=='s'):
     feedback = "Fix Form"
 
     while cap.isOpened():
-        ret, img = cap.read()  # 640 x 480
+        ret, img = cap.read()
+        if not ret or img is None:
+            print("No camera frame available.")
+            break
         # Determine dimensions of video - Help with creation of box in Line 43
         width = cap.get(3)  # float `width`
         height = cap.get(4)  # float `height`
@@ -287,11 +301,7 @@ elif(i=='s'):
             bar = np.interp(angle_knee, (90, 160), (380, 50))
 
             # Check for full range of motion for the pushup
-            if angle_knee > 169:
-                stage = "UP"
-            if angle_knee <= 90 and stage == 'UP':
-                stage = "DOWN"
-                count += 1
+            count = squats.update(angle_knee)
 
             print(count)
 
@@ -318,3 +328,5 @@ elif(i=='s'):
 
     cap.release()
     cv2.destroyAllWindows()
+cap.release()
+cv2.destroyAllWindows()
